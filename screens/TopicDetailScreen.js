@@ -90,6 +90,7 @@ export default function TopicDetailScreen({ route, navigation }) {
           {topic.era}
           {topic.region ? ` · ${topic.region}` : ''}
           {topic.yearStart ? ` · ${topic.yearStart}${topic.yearEnd && topic.yearEnd !== topic.yearStart ? `~${topic.yearEnd}` : ''}` : ''}
+          {topic.yearStart && topic.yearNote ? ` (${topic.yearNote})` : ''}
         </AppText>
         {topic.importance ? <AppText style={s.starsBig}>{starsFor(topic.importance)}</AppText> : null}
 
