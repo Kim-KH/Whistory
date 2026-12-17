@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const STORAGE_KEY = '@whistory_wrong_answer_ids';
@@ -9,14 +10,18 @@ export function useWrongAnswers() {
   const [wrongIds, setWrongIds] = useState([]);
   const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    setLoaded(false);
     AsyncStorage.getItem(STORAGE_KEY)
       .then((raw) => {
-        if (raw) setWrongIds(JSON.parse(raw));
+        const ids = raw ? JSON.parse(raw) : [];
+        if (active) setWrongIds(Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : []);
       })
       .catch(() => {})
-      .finally(() => setLoaded(true));
-  }, []);
+      .finally(() => { if (active) setLoaded(true); });
+    return () => { active = false; };
+  }, []));
 
   const persist = useCallback((ids) => {
     setWrongIds(ids);

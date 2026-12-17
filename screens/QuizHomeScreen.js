@@ -1,5 +1,6 @@
 import { View, TouchableOpacity, ScrollView, StyleSheet, SafeAreaView, Platform, StatusBar } from 'react-native';
 import AppText from '../components/AppText';
+import ReviewEntryCard from '../src/features/review/view/ReviewEntryCard';
 import { getCountByLevel, getTotalCount, MOCK_EXAM_TOTAL, MOCK_EXAM_MINUTES } from '../content/quizRegistry';
 import { useWrongAnswers } from '../content/useWrongAnswers';
 
@@ -20,6 +21,7 @@ export default function QuizHomeScreen({ navigation }) {
         <AppText style={s.badge}>📝 문제풀이</AppText>
         <AppText style={s.title}>세계사 대비 예상문제</AppText>
         <AppText style={s.subtitle}>총 {getTotalCount()}문제 · 기출 유형을 반영한 예상문제</AppText>
+        <ReviewEntryCard navigation={navigation} />
 
         <TouchableOpacity
           style={[s.levelCard, s.basicCard]}

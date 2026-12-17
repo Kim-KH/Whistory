@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, TouchableOpacity, ScrollView, StyleSheet, SafeAreaView, Platform, StatusBar } from 'react-native';
 import AppText from '../components/AppText';
 import { buildQuizSet, buildMockExam, getQuestionsByIds, MOCK_EXAM_MINUTES } from '../content/quizRegistry';
@@ -28,14 +28,17 @@ function RelatedContentLinks({ question, navigation }) {
 export default function QuizScreen({ route, navigation }) {
   const { level, mode } = route.params || {};
   const isMock = mode === 'mock';
-  const { wrongIds, markWrong, markCorrect } = useWrongAnswers();
+  const { wrongIds, loaded, markWrong, markCorrect } = useWrongAnswers();
+  const scrollRef = useRef(null);
 
-  const questions = useMemo(() => {
-    if (mode === 'wrong') return getQuestionsByIds(wrongIds);
+  const [questions, setQuestions] = useState(() => {
+    if (mode === 'wrong') return null;
     if (isMock) return buildMockExam(level);
     return buildQuizSet(level, 10);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  });
+  useEffect(() => {
+    if (mode === 'wrong' && loaded && questions === null) setQuestions(getQuestionsByIds(wrongIds));
+  }, [mode, loaded, questions, wrongIds]);
 
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState(null);
@@ -63,14 +66,14 @@ export default function QuizScreen({ route, navigation }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const current = questions[index];
-  const isLast = index === questions.length - 1;
+  const current = questions?.[index];
+  const isLast = index === (questions?.length || 0) - 1;
 
   if (!current) {
     return (
       <SafeAreaView style={s.safe}>
         <View style={s.emptyWrap}>
-          <AppText style={s.emptyText}>풀 수 있는 문제가 없습니다.</AppText>
+          <AppText style={s.emptyText}>{questions === null ? '문제를 불러오는 중...' : '풀 수 있는 문제가 없습니다.'}</AppText>
           <TouchableOpacity style={s.emptyBtn} onPress={() => navigation.goBack()}>
             <AppText style={s.emptyBtnText}>돌아가기</AppText>
           </TouchableOpacity>
@@ -100,6 +103,7 @@ export default function QuizScreen({ route, navigation }) {
     }
     setIndex((i) => i + 1);
     setSelected(null);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
   }
 
   return (
@@ -119,7 +123,7 @@ export default function QuizScreen({ route, navigation }) {
         )}
       </View>
 
-      <ScrollView contentContainerStyle={s.scroll}>
+      <ScrollView ref={scrollRef} contentContainerStyle={s.scroll}>
         {current.level ? <AppText style={s.levelTag}>{current.level}</AppText> : null}
         <AppText style={s.question}>{current.question}</AppText>
 
@@ -137,7 +141,7 @@ export default function QuizScreen({ route, navigation }) {
               ]}
               activeOpacity={0.8}
               onPress={() => selectChoice(i)}
-              disabled={selected !== null}
+              disabled={selected !== null || !loaded}
             >
               <AppText
                 style={[

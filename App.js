@@ -12,6 +12,8 @@ import TopicDetailScreen from './screens/TopicDetailScreen';
 import QuizHomeScreen from './screens/QuizHomeScreen';
 import QuizScreen from './screens/QuizScreen';
 import QuizResultScreen from './screens/QuizResultScreen';
+import ReviewHomeScreen from './src/features/review/view/ReviewHomeScreen';
+import ReviewQuizScreen from './src/features/review/view/ReviewQuizScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -31,6 +33,8 @@ export default function App() {
             <Stack.Screen name="QuizHome" component={QuizHomeScreen} />
             <Stack.Screen name="Quiz" component={QuizScreen} />
             <Stack.Screen name="QuizResult" component={QuizResultScreen} />
+            <Stack.Screen name="ReviewHome" component={ReviewHomeScreen} />
+            <Stack.Screen name="ReviewQuiz" component={ReviewQuizScreen} />
           </Stack.Navigator>
         </NavigationContainer>
       </FontScaleProvider>

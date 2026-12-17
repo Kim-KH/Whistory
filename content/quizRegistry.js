@@ -1,6 +1,9 @@
 import questionsData from './questions.json';
+import reviewBank from '../src/features/review/model/reviewBank.json';
 
 const QUESTIONS = questionsData.questions;
+const originalIds = new Set(QUESTIONS.map((q) => q.id));
+const ALL_QUESTIONS = [...QUESTIONS, ...reviewBank.questions.filter((q) => !originalIds.has(q.id))];
 
 export function getQuestionsByLevel(level) {
   // level: '기본' | '심화' | 'all'
@@ -9,12 +12,12 @@ export function getQuestionsByLevel(level) {
 }
 
 export function getQuestionById(id) {
-  return QUESTIONS.find((q) => q.id === id) || null;
+  return ALL_QUESTIONS.find((q) => q.id === id) || null;
 }
 
 export function getQuestionsByIds(ids) {
   const idSet = new Set(ids);
-  return QUESTIONS.filter((q) => idSet.has(q.id));
+  return ALL_QUESTIONS.filter((q) => idSet.has(q.id));
 }
 
 // Fisher-Yates 셔플 — 매번 다른 순서로 문제가 나오도록.
