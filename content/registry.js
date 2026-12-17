@@ -10,6 +10,7 @@ export const TOPIC_CATEGORIES = [
   { key: '선사/문명', title: '선사·문명', icon: '🌍' },
   { key: '전쟁', title: '전쟁', icon: '⚔️' },
   { key: '사건', title: '사건', icon: '📜' },
+  { key: '조약', title: '조약', icon: '🤝' },
   { key: '제도', title: '제도', icon: '🏛️' },
   { key: '경제', title: '경제', icon: '💰' },
   { key: '사회', title: '사회', icon: '👥' },
