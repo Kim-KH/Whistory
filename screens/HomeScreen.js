@@ -3,6 +3,8 @@ import { View, TextInput, TouchableOpacity, FlatList, StyleSheet, SafeAreaView, 
 import AppText from '../components/AppText';
 import { TOPIC_CATEGORIES, getTopicsByCategory, searchTopics, getTotalTopicCount } from '../content/registry';
 import { useHotCornerItems } from '../content/useHotCorner';
+import { useStreak } from '../content/useStreak';
+import { getDailyTopic, streakBadge } from '../content/dailyPiece';
 
 export default function HomeScreen({ navigation }) {
   const [query, setQuery] = useState('');
@@ -11,6 +13,9 @@ export default function HomeScreen({ navigation }) {
   const searchResults = useMemo(() => searchTopics(q), [q]);
   const { items: hotCornerItems } = useHotCornerItems();
   const latestHotCorner = hotCornerItems[0];
+  const { streak, doneToday, markRead } = useStreak();
+  const daily = getDailyTopic();
+  const badge = streakBadge(streak);
 
   return (
     <SafeAreaView style={s.safe}>
@@ -54,6 +59,32 @@ export default function HomeScreen({ navigation }) {
 
             {!isSearching && (
               <>
+                <TouchableOpacity
+                  style={s.dailyCard}
+                  activeOpacity={0.85}
+                  onPress={() => {
+                    markRead();
+                    navigation.navigate('TopicDetail', { id: daily.id });
+                  }}
+                >
+                  <View style={s.dailyTop}>
+                    <AppText style={s.dailyBadge} numberOfLines={1}>🌱 오늘의 한 조각</AppText>
+                    <AppText style={[s.streakChip, streak === 0 && s.streakChipOff]}>
+                      {streak > 0 ? '🔥 ' + streak + '일 연속' : '🔥 시작해요'}
+                    </AppText>
+                  </View>
+                  <AppText style={s.dailyTitle}>{daily.title}</AppText>
+                  <AppText style={s.dailyDesc} numberOfLines={2}>{daily.oneLiner}</AppText>
+                  <View style={s.dailyBottom}>
+                    <AppText style={s.dailyAction}>{doneToday ? '✓ 오늘 읽었어요 · 다시 보기' : '읽어보기 ›'}</AppText>
+                    {streak > 0 && (
+                      <AppText style={s.dailyHint}>
+                        {badge.earned ? badge.earned.title + ' · ' : ''}{badge.next ? badge.next.title + '까지 ' + badge.remaining + '일' : '최고 칭호 달성!'}
+                      </AppText>
+                    )}
+                  </View>
+                </TouchableOpacity>
+
                 <TouchableOpacity
                   style={s.hotCard}
                   onPress={() => navigation.navigate('HotCornerList')}
@@ -162,6 +193,17 @@ const s = StyleSheet.create({
   searchIcon: { fontSize: 16, marginRight: 8 },
   searchInput: { flex: 1, paddingVertical: 12, fontSize: 16, color: '#2b2118' },
   clearIcon: { fontSize: 16, color: '#a8997a', paddingLeft: 8 },
+
+  dailyCard: { backgroundColor: '#faf6ec', borderRadius: 16, borderWidth: 1, borderColor: '#e2d6bc', padding: 18, marginBottom: 20 },
+  dailyTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  dailyBadge: { flexShrink: 1, marginRight: 8, fontSize: 13, fontWeight: '700', color: '#2f6b76' },
+  streakChip: { fontSize: 13, fontWeight: '800', color: '#a83c32', backgroundColor: '#f4e3dd', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
+  streakChipOff: { color: '#8a7550', backgroundColor: '#efe4cc' },
+  dailyTitle: { fontSize: 21, fontWeight: '800', color: '#2b2118', lineHeight: 28 },
+  dailyDesc: { fontSize: 14, color: '#5a5142', marginTop: 6, lineHeight: 20 },
+  dailyBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
+  dailyAction: { fontSize: 15, fontWeight: '800', color: '#a8471f' },
+  dailyHint: { fontSize: 12, color: '#8a7550' },
 
   hotCard: {
     backgroundColor: '#a83c32',
